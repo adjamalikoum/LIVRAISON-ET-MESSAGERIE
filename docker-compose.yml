@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: "file:./dev.db"
+      PORT: "4000"
+      NODE_ENV: "production"
+      JWT_SECRET: "change-me-with-a-long-random-secret"
+      JWT_EXPIRES_IN: "7d"
+      CORS_ORIGIN: "http://localhost:5173,http://127.0.0.1:5173"
+      PUBLIC_BASE_URL: "http://localhost:4000"
+      UPLOAD_DIR: "uploads"
+    volumes:
+      - backend-db:/app/prisma
+      - backend-uploads:/app/uploads
+
+volumes:
+  backend-db:
+  backend-uploads:

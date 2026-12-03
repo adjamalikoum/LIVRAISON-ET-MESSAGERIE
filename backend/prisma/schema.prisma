@@ -1,0 +1,195 @@
+// Prisma schema - AS LIVRAISON SARL
+// SQLite par defaut. Les enumerations sont stockees en String pour rester
+// compatibles avec SQLite ; elles sont validees cote application (Zod + constantes).
+// Pour passer sur PostgreSQL : changer le provider et DATABASE_URL, puis prisma migrate.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  username           String   @unique
+  passwordHash       String
+  fullName           String
+  phone              String
+  email              String?
+  role               String // ADMIN | OPERATOR | DRIVER | CLIENT
+  status             String   @default("ACTIVE") // ACTIVE | PENDING | SUSPENDED
+  clientType         String? // PARTICULIER | ECOMMERCE | ENTREPRISE
+  companyName        String?
+  driverContractType String? // SALARIE | INDEPENDANT
+  vehicleType        String?
+  vehiclePlate       String?
+  zone               String? // zone preferee du livreur
+  licenseNumber      String?
+  rating             Float    @default(0)
+  isOnline           Boolean  @default(false)
+  currentLat         Float?
+  currentLng         Float?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  clientParcels  Parcel[]       @relation("ClientParcels")
+  driverParcels  Parcel[]       @relation("DriverParcels")
+  createdParcels Parcel[]       @relation("CreatedParcels")
+  statusEvents   StatusEvent[]
+  proofs         ProofOfDelivery[]
+  messages       ChatMessage[]
+
+  @@index([role])
+  @@index([status])
+}
+
+model Parcel {
+  id                      String    @id @default(cuid())
+  trackingCode            String    @unique
+  accessToken             String    @unique
+  clientUserId            String?
+  client                  User?     @relation("ClientParcels", fields: [clientUserId], references: [id])
+  type                    String // COLIS | DOCUMENT
+  weightKg                Float
+  sizeLabel               String    @default("")
+  remarks                 String    @default("")
+  fragile                 Boolean   @default(false)
+  urgent                  Boolean   @default(false)
+  zone                    String // ZONE_1 | ZONE_2 | ZONE_3
+  speed                   String // STANDARD | EXPRESS
+  priceFcfa               Int
+  paymentMethod           String // A_EXPEDITION | A_LA_LIVRAISON | FACTURE_MENSUELLE | MOBILE_MONEY
+  isPaid                  Boolean   @default(false)
+  senderName              String
+  senderPhone             String
+  senderSecondaryPhone    String?
+  senderAddress           String
+  senderCommune           String
+  recipientName           String
+  recipientPhone          String
+  recipientSecondaryPhone String?
+  recipientAddress        String
+  recipientCommune        String
+  status                  String    @default("ENREGISTRE")
+  assignedDriverId        String?
+  assignedDriver          User?     @relation("DriverParcels", fields: [assignedDriverId], references: [id])
+  expectedEta             DateTime?
+  confirmationCodeExpected String
+  createdById             String?
+  createdBy               User?     @relation("CreatedParcels", fields: [createdById], references: [id])
+  deliveredAt             DateTime?
+  cancelledAt             DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  statusEvents  StatusEvent[]
+  proofs        ProofOfDelivery[]
+  attempts      AttemptProof[]
+  messages      ChatMessage[]
+  notifications NotificationLog[]
+
+  @@index([status])
+  @@index([assignedDriverId])
+  @@index([clientUserId])
+  @@index([createdAt])
+  @@index([zone])
+}
+
+model StatusEvent {
+  id         String   @id @default(cuid())
+  parcelId   String
+  parcel     Parcel   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  status     String
+  timestamp  DateTime @default(now())
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id])
+  authorName String
+  authorRole String
+  note       String?
+  synced     Boolean  @default(true)
+
+  @@index([parcelId])
+  @@index([timestamp])
+}
+
+model ProofOfDelivery {
+  id                 String   @id @default(cuid())
+  parcelId           String   @unique
+  parcel             Parcel   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  method             String // SIGNATURE | PHOTO | CODE
+  signatureDataUrl   String?
+  photoUrl           String?
+  photoDataUrl       String?
+  confirmationCode   String?
+  recipientSignedName String?
+  recordedAt         DateTime @default(now())
+  recordedById       String?
+  recordedBy         User?    @relation(fields: [recordedById], references: [id])
+  recordedByName     String
+  gpsLat             Float?
+  gpsLng             Float?
+  gpsLabel           String?
+  notes              String?
+}
+
+model AttemptProof {
+  id             String   @id @default(cuid())
+  parcelId       String
+  parcel         Parcel   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  reason         String // ABSENT | ADRESSE_INTROUVABLE | REFUS | INJOIGNABLE | AUTRE
+  reasonDetail   String   @default("")
+  photoUrl       String?
+  photoDataUrl   String?
+  recordedAt     DateTime @default(now())
+  recordedByName String
+  gpsLat         Float?
+  gpsLng         Float?
+  gpsLabel       String?
+
+  @@index([parcelId])
+}
+
+model ChatMessage {
+  id         String    @id @default(cuid())
+  parcelId   String
+  parcel     Parcel    @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User      @relation(fields: [senderId], references: [id])
+  senderName String
+  senderRole String
+  body       String
+  createdAt  DateTime  @default(now())
+  readAt     DateTime?
+
+  @@index([parcelId])
+  @@index([createdAt])
+}
+
+model NotificationLog {
+  id             String   @id @default(cuid())
+  parcelId       String?
+  parcel         Parcel?  @relation(fields: [parcelId], references: [id], onDelete: SetNull)
+  channel        String // SMS | WHATSAPP
+  recipientPhone String
+  message        String
+  status         String   @default("SENT") // SENT | FAILED | SIMULATED
+  sentAt         DateTime @default(now())
+
+  @@index([parcelId])
+}
+
+model PricingRule {
+  id                  String   @id @default(cuid())
+  zone                String   @unique
+  label               String
+  communes            String
+  standardDelay       String
+  expressDelay        String
+  baseFcfa            Int
+  perKgFcfa           Int
+  expressSurchargeFcfa Int
+  updatedAt           DateTime @updatedAt
+}

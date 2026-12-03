@@ -1,28 +1,40 @@
-Soumahoro Adja Malikoum Samira
+﻿# AS LIVRAISON — Monorepo
 
-AS LIVRAISON : application de gestion des livraisons
+Plateforme de gestion des livraisons, de suivi des colis, de preuve de livraison et de messagerie pour AS LIVRAISON SARL (Koumassi, Abidjan).
 
-Application de gestion des livraisons de colis et de documents, réalisée pour AS LIVRAISON SARL.
+## Structure
 
-La société
+- `frontend/` — Application web PWA (React, TypeScript, Vite, Tailwind, TanStack Router). Démo front-only (`localStorage`).
+- `backend/` — API REST + temps réel (Node.js, Express, TypeScript, Prisma/SQLite, Socket.IO).
+- `cadrage/` — Cahier des charges (réalisé) et documents de cadrage.
 
-AS LIVRAISON  est une société de livraison et de messagerie créée en 2024 à Abidjan, à Koumassi. Elle livre des colis et des documents pour des particuliers, des e-commerçants et des entreprises, en zone locale. Elle compte 6 salariés et 6 véhicules, et traite environ 20 livraisons par jour.
+## Lancer le front-end
 
-D'abord spécialisée dans le e-commerce, elle a ajouté la livraison express en 2026, ce qui a multiplié son volume par quatre. Aujourd'hui, les commandes et les tournées se gèrent encore sur papier et par WhatsApp.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Le projet
+## Lancer le backend
 
-Créer une application qui facilite, de la commande jusqu'à la livraison :
+```bash
+cd backend
+npm install
+npx prisma generate
+npx prisma db push
+npm run seed
+npm run dev
+```
 
-	•	l'enregistrement des colis ;
-	•	l'affectation des livreurs ;
-	•	le suivi des statuts, avec une page de suivi pour les clients ;
-	•	la preuve de livraison (signature, photo ou code).
+API : `http://localhost:4000/api/health` — documentation : `backend/docs/API.md`.
 
-Elle s'adresse aux livreurs, aux opérateurs, aux responsables et aux clients qui suivent leur colis.
+## Comptes de démonstration (backend / seed)
 
-Avancement
-# lien utile
-https://www.figma.com/proto/PLKZKXgSFv3OVHBrg95C2D/Sans-titre?node-id=2-3&t=BONKwfad4HL5xdbQ-1&scaling=contain&content-scaling=responsive&page-id=0%3A1&starting-point-node-id=2%3A3
+Mot de passe : `123`. Comptes : `admin`, `dispatch`, `abidjanchic`, `mariam`, `ivoireconseil`, `koffi`, `aminata`, `moussa`, `sekou`, `nadia`, `ibrahim` (en attente).
 
-Le projet est en phase de conception. Le cahier des charges est rédigé.
+## État du projet
+
+- Front-end : fonctionnel en mode démonstration (données `localStorage`).
+- Backend : complet et testé (auth JWT, rôles, colis, statuts, preuves, suivi public, chat, notifications simulées, rapports CSV, sync offline, uploads).
+- Intégration front ↔ API : à câbler (voir `backend/README.md`).

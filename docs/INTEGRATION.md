@@ -269,7 +269,6 @@ Rooms serveur : `user:<id>`, `staff`, `parcel:<id>`. L'accès à une room `parce
 
 ## 11. Liens
 
-- Présentation PowerPoint du backend : `docs/Presentation-Backend-AS-Livraison.pptx`
 - Documentation API complète : `backend/docs/API.md`
 - README backend : `backend/README.md`
 - Cahier des charges réalisé : `cadrage/CAHIER-DES-CHARGES.md` et `cadrage/Cahier des charges - AS LIVRAISON - Realise.docx`

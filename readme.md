@@ -42,6 +42,6 @@ Mot de passe : `123`. Comptes : `admin`, `dispatch`, `abidjanchic`, `mariam`, `i
 
 ## Section intégration Front-end + Backend
 
-Le document unique qui réunit les deux composants est **`docs/INTEGRATION.md`** : lancement simultané, variables d'environnement, client HTTP, mapping des champs, Socket.IO, flux complets et checklist de brancage.
+Le document unique qui réunit les deux composants est **`docs/INTEGRATION.md`** : lancement simultané, variables d'environnement, client HTTP, mapping des champs, Socket.IO, flux complets et checklist de branchement.
 
-La présentation technique du backend est disponible ici : **`docs/Presentation-Backend-AS-Livraison.pptx`** (17 diapositives : architecture, modèle de données, API, cycle de vie, sécurité, recette, intégration).
+La présentation technique du backend est un fichier local (17 diapositives) : elle n'est pas incluse dans ce dépôt.
